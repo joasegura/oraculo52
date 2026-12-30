@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Oráculo 52</title>
+<meta name="claude:search" content="Una app de teléfono para cartomagia: se elige una carta y un número del 1 al 52 y dice qué carta tiene que quedar arriba y abajo del mazo ordenado con un solo corte. Tiene órdenes de mazo editables, audio con el nombre de la carta, voz, vibraciones, una pantalla negra de actuación y un entrenamiento. Un mazo 3D sobre paño bordó se abre donde hay que cortar. ACAAN, any card at any number.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a0711">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icono-192.png">
+<link rel="apple-touch-icon" href="icons/icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s-P" viewBox="0 0 100 100"><path d="M50 4C62 26 94 40 94 63c0 14-10 22-21 22-8 0-14-4-18-10 1 10 5 17 13 21H32c8-4 12-11 13-21-4 6-10 10-18 10C16 85 6 77 6 63 6 40 38 26 50 4Z"/></symbol>
+  <symbol id="s-C" viewBox="0 0 100 100"><path d="M50 94C38 74 5 55 5 31 5 16 16 7 28 7c10 0 18 6 22 16C54 13 62 7 72 7c12 0 23 9 23 24 0 24-33 43-45 63Z"/></symbol>
+  <symbol id="s-T" viewBox="0 0 100 100"><path d="M50 4c13 0 22 10 22 21 0 7-3 12-8 17 3-1 6-2 9-2 12 0 22 9 22 22S85 84 73 84c-8 0-14-3-18-9 1 10 5 17 13 21H32c8-4 12-11 13-21-4 6-10 9-18 9C15 84 5 75 5 62s10-22 22-22c3 0 6 1 9 2-5-5-8-10-8-17C28 14 37 4 50 4Z"/></symbol>
+  <symbol id="s-D" viewBox="0 0 100 100"><path d="M50 3C60 22 72 37 87 50 72 63 60 78 50 97 40 78 28 63 13 50 28 37 40 22 50 3Z"/></symbol>
+</svg>
+
+<div id="app">
+<main>
+<section id="v-efecto">
+  <h1 class="sr">Efecto</h1>
+  <div id="mesa"><p id="pedido"></p><div id="escena" hidden></div><div id="leyenda" aria-live="polite"></div></div>
+  <p id="mover"></p>
+  <div class="fila acciones">
+    <button id="b-voz" class="claro">Hablar</button>
+    <button id="b-repetir">Repetir</button>
+    <button id="b-corte">Ya corté</button>
+    <button id="b-reiniciar">Reiniciar</button>
+  </div>
+  <div id="palos" class="grilla" style="--c:4" role="group" aria-label="Palo"></div>
+  <div id="valores" class="grilla" style="--c:7" role="group" aria-label="Valor"></div>
+  <div id="teclas" class="grilla" style="--c:6" role="group" aria-label="Número pedido"></div>
+  <button id="b-fondo" class="ancho"></button>
+  <button id="b-actuar" class="ancho fuerte">Entrar en modo actuación</button>
+</section>
+
+<section id="v-mazo" hidden>
+  <h1>Mazo</h1>
+  <p class="nota">Mazo cara abajo: la posición 1 es la carta de arriba y la 52 la de abajo.</p>
+  <label for="sel-mazo">Orden en uso</label>
+  <select id="sel-mazo"></select>
+  <div class="fila">
+    <button id="b-copiar-mazo">Duplicar</button>
+    <button id="b-cargar">Cargar mi mazo</button>
+    <button id="b-texto">Pegar lista</button>
+    <button id="b-renombrar">Renombrar</button>
+    <button id="b-borrar">Borrar</button>
+  </div>
+  <p id="ayuda-mazo" class="nota"></p>
+  <div id="orden" class="grilla" style="--c:auto-fill"></div>
+  <button id="b-deshacer" class="ancho">Deshacer último cambio</button>
+</section>
+
+<section id="v-entrenar" hidden>
+  <h1>Entrenar</h1>
+  <div id="modos" class="fila" role="group" aria-label="Ejercicio">
+    <button data-m="corte">Corte real</button><button data-m="posicion">Posiciones</button><button data-m="vibra">Vibración</button>
+  </div>
+  <div id="ejercicio"></div>
+</section>
+
+<section id="v-ajustes" hidden>
+  <h1>Ajustes</h1>
+  <div id="lista-ajustes"></div>
+  <h2>Auricular</h2>
+  <p class="nota">Elegí tu auricular de la lista y la app solo va a hablar mientras siga conectado. Si se corta, calla y pasa al modo visual. Pide permiso de micrófono porque el navegador no muestra los nombres de otra forma.</p>
+  <div class="fila"><button id="b-buscar">Buscar auricular</button><button id="b-probar">Probar audio</button></div>
+  <select id="sel-auricular" aria-label="Auricular vigilado" hidden></select>
+  <p id="estado-auricular" class="nota" role="status"></p>
+  <h2>Voz</h2>
+  <p id="estado-voz" class="nota" role="status"></p>
+  <button id="b-revisar-voz" hidden>Ver si puede andar sin internet</button>
+  <button id="b-instalar-voz" hidden>Descargar español para usar sin internet</button>
+  <h2>Código de vibración</h2>
+  <p class="nota">Primero el palo en toques cortos, una pausa, y después el valor: cada toque largo vale 5 y cada corto vale 1.</p>
+  <div id="codigo"></div>
+  <h2>Sin internet</h2>
+  <p id="estado-offline" class="nota" role="status"></p>
+</section>
+</main>
+
+<nav aria-label="Secciones">
+  <button data-v="efecto">Efecto</button><button data-v="mazo">Mazo</button><button data-v="entrenar">Entrenar</button><button data-v="ajustes">Ajustes</button>
+</nav>
+</div>
+
+<div id="actuacion" hidden><div id="zonas"></div><p id="susurro"></p></div>
+<dialog id="dlg"></dialog>
+<div id="aviso" role="status" hidden></div>
+
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
